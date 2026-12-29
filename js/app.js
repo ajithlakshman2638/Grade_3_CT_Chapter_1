@@ -9,7 +9,8 @@
 
   function station(id) { return App.STATIONS.filter(function (s) { return s.id === id; })[0]; }
   function stationIndex(id) { return App.STATIONS.indexOf(station(id)); }
-  function unlocked(k) { return !App.LOCK_ORDER || k === 0 || !!App.S.done[App.STATIONS[k - 1].id]; }
+  var C = App.Course;
+  function unlocked(k) { return C.stationOpen(k); }
   function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
   function sortedSame(a, b) { return same(a.slice().sort(), b.slice().sort()); }
 
@@ -51,7 +52,6 @@
     it.tries++; it.response = response;
     if (ok) {
       it.done = it.correct = true; it.pts = [1, 0.7, 0.1][it.tries - 1];
-      if (sc.badge) award(sc.badge);
       return 'right';
     }
     it.wrong.push(key);
@@ -522,24 +522,19 @@
   }
 
   TYPES.end = {
-    coach: function () { return 'Press Next to see your map.'; },
+    coach: function () { return 'Press Next to see your course.'; },
     draw: function () {
       var sc = cur.sc, st = cur.st, first = finishStation(st), list = scoredScreens(st);
       var res = App.S.results[st.id], solved = list.filter(function (s) { return item(s).correct; }).length;
-      var badges = list.map(function (s) { return s.badge; }).filter(function (b, i, a) { return b && a.indexOf(b) === i && App.S.badges[b]; });
+      var badges = C.levelsOf(st).map(function (l) { return l.id; }).filter(function (b) { return App.S.badges[b]; });
       host.innerHTML = A.scene('party') + '<div class="endcard">' + A.lantern(st.colour, true, 110) + '<h2>' + sc.task + '</h2><p>' + sc.text + '</p>' +
         (list.length ? '<p class="endcard__score">Items solved: <b>' + solved + ' of ' + list.length + '</b> &middot; Level: <b>' + band(res.score.percent / 100) + '</b></p>' : '<p class="endcard__score">Station complete!</p>') +
-        (badges.length ? '<div class="badges">' + badges.map(badgeHTML).join('') + '</div>' : '') +
+        (badges.length ? '<div class="badges">' + badges.map(C.coin).join('') + '</div>' : '') +
         (sc.extra ? '<p class="endcard__extra">' + sc.extra + '</p>' : '') + '<p class="small">Made for learning.</p></div>';
       if (first) { App.confetti(90); App.sfx('win'); }
       show(btnBack, false);
     }
   };
-
-  function badgeHTML(id) {
-    var has = App.S.badges[id];
-    return '<span class="badge' + (has ? ' is-on' : '') + '" title="' + App.BADGES[id].for + '"><i>&#9733;</i>' + App.BADGES[id].name + '</span>';
-  }
 
   /* ---------- assessment ---------- */
   function missions(st) { return st.screens.filter(function (s) { return s.mission; }); }
@@ -609,11 +604,12 @@
       }
       host.innerHTML = '<div class="report"><div class="report__sum">' + A.lantern('#8a3fc4', true, 76) + '<p class="report__score">' + score + ' / ' + list.length + '</p><p>' + Math.round(score / list.length * 100) + '% &middot; ' + band(score / list.length) + '</p>' +
         '<ul>' + group(function (m) { return App.SKILLS[m.skill]; }) + '</ul><ul>' + group(function (m) { return 'Bloom: ' + m.bloom; }) + '</ul>' +
-        (App.S.badges.hero ? '<div class="badges">' + badgeHTML('hero') + '</div>' : '') + '<p class="small">Made for learning.</p></div>' +
+        (App.S.badges.hero ? '<div class="badges">' + C.coin('hero') + '</div>' : '') + '<p class="small">Made for learning.</p></div>' +
         '<div class="report__list">' + list.map(function (m, i) {
           var ok = isRight(m);
           return '<button type="button" class="card rrow ' + (ok ? 'is-ok' : 'is-no') + '" data-i="' + i + '"><i>' + (ok ? '&#10003;' : '&#10007;') + '</i><span><b>' + m.mission + '</b>You: ' + answerText(m, iaResp(m)) + '<br>Answer: ' + correctText(m) + '</span></button>';
         }).join('') + '</div></div>';
+      if (!App.S.prize) { App.S.prize = true; App.save(); C.grandPrize(score, list.length); }
       $$('[data-i]', host).forEach(function (b) { b.onclick = function () { var m = list[+b.dataset.i]; showPath(m.mission, m.work.concat(['Answer: ' + correctText(m)])); }; });
     }
   };
@@ -655,32 +651,64 @@
   function showMap() {
     cur = null; App.stopVoice(); resetButtons(); full(true);
     App.S.view = 'map'; App.save();
-    var next = App.STATIONS.filter(function (s, i) { return !App.S.done[s.id] && unlocked(i); })[0];
-    host.innerHTML = A.island(App.S.done) + '<h2 class="map__title">Your lantern path</h2>' + App.STATIONS.map(function (s, i) {
-      var open = unlocked(i), done = !!App.S.done[s.id], isNext = !!next && next.id === s.id, at = App.MAP_AT[s.id];
-      var fresh = done && !App.S.lit[s.id];
-      return '<button type="button" class="node' + (isNext ? ' is-next' : '') + (done ? ' is-done' : '') + (open ? '' : ' is-locked') + (fresh ? ' just-lit' : '') + '" style="left:' + at[0] + 'px;top:' + at[1] + 'px;--d:' + i * 0.12 + 's;--c:' + s.colour + '" data-st="' + s.id + '"' + (open && !closed(s.id) ? '' : ' disabled') + '>' +
-        (isNext ? '<span class="here"><span class="here__say">Play here!</span>' + A.owl() + '</span>' : '') +
-        '<span class="node__art">' + A.place(s.id, done, s.colour) + (open ? '' : A.padlock()) + '</span>' +
-        '<span class="sign"><i class="sign__n">' + (done ? '&#10003;' : i + 1) + '</i><b>' + s.name + '</b><small>' + (done ? '&#9733; Done' : open ? s.sub : 'Locked') + '</small></span></button>';
-    }).join('') + '<div class="shelf"><span>Badges</span>' + Object.keys(App.BADGES).map(badgeHTML).join('') + '</div>';
     show(btnBack, false); show(btnNext, false); show($('#coach'), false);
-    $$('[data-st]', host).forEach(function (b) { b.onclick = function () { App.sfx('pop'); openStation(b.dataset.st); }; });
-    /* a lantern that has just been lit gets its own little celebration, once */
-    var lit = $('.node.just-lit', host);
-    App.STATIONS.forEach(function (s) { if (App.S.done[s.id]) App.S.lit[s.id] = true; });
-    App.save();
-    if (lit) setTimeout(function () { if (lit.isConnected) { App.sfx('win'); App.burst($('.node__art', lit), 18); } }, 700);
+    C.home(host);
+  }
+  function showClass(st) {
+    cur = null; App.stopVoice(); resetButtons(); full(true);
+    App.S.view = 'class'; App.S.st = st.id; App.save();
+    show(btnBack, false); show(btnNext, false); show($('#coach'), false);
+    C.classPage(host, st);
   }
 
-  /* a finished station stays closed; the Grand Gate still opens its score report */
-  function closed(id) { return !!App.S.done[id] && !station(id).assess; }
+  /* a finished class without levels stays closed; the Grand Gate still opens its report */
+  function closed(id) { var st = station(id); return !!App.S.done[id] && !st.assess && !st.levels; }
 
   function openStation(id) {
     if (!unlocked(stationIndex(id)) || closed(id)) return;
     var st = station(id);
+    if (st.levels) return showClass(st);
     if (st.assess && App.S.ia.submitted) return go(id, st.screens.length - 1);
     go(id, App.S.pos[id] || 0);
+  }
+  function openLevel(st, l) {
+    if (!C.lvOpen(st, l) || C.lvDone(l)) return;
+    var p = App.S.pos[l.id];
+    go(st.id, p == null ? C.index(st, l.first) : p);
+  }
+  function finishLevel(st, l) {
+    var slips = App.S.slips[l.id] || 0;
+    App.S.lv[l.id] = C.starsFor(slips);
+    App.S.badges[l.id] = true;
+    delete App.S.pos[l.id];
+    if (st.levels.every(C.lvDone)) finishStation(st);
+    showClass(st);
+    C.levelComplete(st, l, slips);
+  }
+
+  /* the header of a lesson: which level, what kind of step, how far along */
+  var KIND = { story: 'Story', tour: 'Learn', journey: 'Learn', howto: 'Learn', teach: 'Learn', ido: 'Watch', reflect: 'Think', confidence: 'Think', end: 'Finish', iaIntro: 'Assessment', gate: 'Assessment', report: 'Report' };
+  function drawHead() {
+    var sc = cur.sc, st = cur.st, l = cur.level;
+    var kind = st.assess ? (sc.mission ? 'Mission' : KIND[sc.type]) : sc.scored ? 'Your turn' : KIND[sc.type] || 'Try together';
+    taskText.innerHTML = '<span class="chip chip--' + kind.split(' ')[0].toLowerCase() + '">' + kind + '</span> ' + sc.task;
+    if (l) {
+      var a = C.index(st, l.first), b = C.index(st, l.last), dots = '';
+      for (var i = a; i <= b; i++) dots += '<i class="' + (i < App.S.i ? 'was' : i === App.S.i ? 'now' : '') + '"></i>';
+      stagesEl.innerHTML = '<li class="lvhead"><b>Level ' + l.n + ' &middot; ' + l.name + '</b><span class="lvhead__dots">' + dots + '</span></li>';
+    }
+  }
+  /* assessment: the road of ten posts sits above every mission */
+  function decorateRoad() {
+    var st = cur.st, sc = cur.sc;
+    if (!st.assess || !sc.mission) return;
+    var done = answered(sc), fresh = done && !cur.wasAnswered;
+    cur.wasAnswered = done;
+    var body = App.el('div', 'mbody');
+    while (host.firstChild) body.appendChild(host.firstChild);
+    host.innerHTML = C.road(st, sc, missions(st), answered, fresh);
+    host.appendChild(body);
+    $$('[data-go]', host).forEach(function (b) { b.onclick = function () { if (!cur.listening) { App.sfx('pop'); go(st.id, +b.dataset.go); } }; });
   }
 
   /* Next and Back stay locked until Ollie has finished and the child has had a go */
@@ -712,6 +740,7 @@
   function redraw() {
     cur.T.draw();
     App.Sync.decorate(cur.sc.id, host);
+    decorateRoad();
     chrome();
     App.save();
   }
@@ -742,7 +771,10 @@
     App.S.view = 'play'; App.S.st = id; App.S.i = i;
     if (!App.S.done[id]) App.S.pos[id] = i;
     var ui = App.S.ui[sc.id] || (App.S.ui[sc.id] = {});
-    cur = { sc: sc, st: st, T: TYPES[sc.type], ui: ui, listening: !!sc.vo && !ui.heard && !App.S.muted };
+    var level = C.levelAt(st, i);
+    if (level && !C.lvDone(level)) App.S.pos[level.id] = i;
+    cur = { sc: sc, st: st, T: TYPES[sc.type], ui: ui, level: level, listening: !!sc.vo && !ui.heard && !App.S.muted };
+    cur.wasAnswered = st.assess && !!sc.mission && answered(sc);
     resetButtons(); full(false);
     ws.classList.remove('enter'); void ws.offsetWidth; ws.classList.add('enter');
     host.dataset.theme = cur.st.id;
@@ -751,18 +783,20 @@
     host.className = 'stage-host stage--' + sc.type + (st.assess ? ' is-ia' : '');
     show(btnHint, !!sc.hint && !st.assess && cur.ui.done !== true);
     show(btnSay, !!sc.vo);
-    if (i === st.screens.length - 1) nextLabel.textContent = 'Map';
+    if (i === st.screens.length - 1) nextLabel.textContent = 'Course';
     coach(cur.T.coach ? cur.T.coach() : '');
     drawStages();
     redraw();
     drawStages();
     narrate();
+    drawHead();
   }
 
   function onNext() {
     if (!cur) return;
     App.sfx('pop');
     if (cur.T.next && cur.T.next()) { App.stopVoice(); redraw(); coach(cur.T.coach()); return; }
+    if (cur.level && App.S.i === C.index(cur.st, cur.level.last) && !C.lvDone(cur.level)) return finishLevel(cur.st, cur.level);
     if (App.S.i < cur.st.screens.length - 1) return go(cur.st.id, App.S.i + 1);
     if (cur.st.assess) { App.save(); return showMap(); }
     finishStation(cur.st);
@@ -772,12 +806,23 @@
     if (!cur) return showMap();
     if (cur.T.back && cur.T.back()) { redraw(); coach(cur.T.coach()); return; }
     if (cur.st.assess && App.S.ia.submitted) return showMap();
+    if (cur.level) return App.S.i > C.index(cur.st, cur.level.first) ? go(cur.st.id, App.S.i - 1) : showClass(cur.st);
+    if (cur.st.levels) return showClass(cur.st);
     if (App.S.i > 0) return go(cur.st.id, App.S.i - 1);
     showMap();
   }
 
   /* ---------- start ---------- */
   function init() {
+    App.nav = { home: showMap, classPage: showClass, level: openLevel, open: openStation, go: go, redraw: redraw,
+      host: function () { return host; }, cur: function () { return cur; } };
+    Object.keys(C.types).forEach(function (k) { TYPES[k] = C.types[k]; });
+    /* every wrong try in a level is one slip; fewer slips win more stars */
+    var sfx = App.sfx;
+    App.sfx = function (kind) {
+      if (kind === 'no' && cur && cur.level) App.S.slips[cur.level.id] = (App.S.slips[cur.level.id] || 0) + 1;
+      sfx(kind);
+    };
     App.S = App.load();
     host = $('#host'); coachEl = $('#coachText'); coachBox = $('#coach'); btnBack = $('#btnBack'); btnNext = $('#btnNext');
     btnCheck = $('#btnCheck'); btnHint = $('#btnHint'); btnSay = $('#btnSay'); taskText = $('#taskText'); stagesEl = $('#stages');
@@ -831,6 +876,7 @@
     window.addEventListener('resize', App.fit);
     App.fit(); tools();
     if (App.S.view === 'play' && station(App.S.st)) go(App.S.st, App.S.i);
+    else if (App.S.view === 'class' && station(App.S.st)) showClass(station(App.S.st));
     else if (App.S.view === 'map') showMap();
     else showTitle();
   }

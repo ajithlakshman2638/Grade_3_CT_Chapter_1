@@ -1,0 +1,180 @@
+/* ==========================================================
+   course.css - course home, class pages, levels, coins,
+   lantern tower and the assessment road.
+   ========================================================== */
+#app{-webkit-user-select:none;user-select:none}
+
+.course{position:absolute;inset:0;display:grid;grid-template-columns:1fr 250px;gap:16px;padding:14px 18px;background:linear-gradient(#fff8e8,#ffedc9)}
+.course__main{display:flex;flex-direction:column;gap:12px;min-width:0}
+.course__head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.course__head h2{margin:4px 0 0;font-family:var(--font-head);font-size:34px;line-height:1.1;color:var(--brand)}
+.course__head p{margin:0;font-weight:700;font-size:17px;color:#6b4a1d}
+.course__head .btn{margin-right:8px}
+.pill{display:inline-block;padding:3px 14px;border-radius:99px;background:#d6f3ec;color:#0c5f52;font-weight:700;font-size:14px;letter-spacing:1px;text-transform:uppercase}
+
+/* five class cards */
+.ccrow{display:flex;align-items:stretch;gap:2px}
+.ccarrow{align-self:center;color:#b9914a;font-size:20px}
+.cc{position:relative;flex:1;min-width:0;height:318px;display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:12px;padding:20px 6px 8px;background:#fff;border:3px solid var(--c);border-radius:22px;box-shadow:0 6px 0 rgba(92,59,29,.18);font-family:var(--font-body);color:var(--ink);cursor:pointer;animation:rise .55s var(--ease) var(--d) backwards;transition:transform .2s}
+.cc:not(:disabled):hover{transform:translateY(-5px)}
+.cc:disabled{cursor:default}
+.cc__code{position:absolute;top:-15px;left:50%;transform:translateX(-50%);min-width:52px;padding:2px 10px;border-radius:12px;background:#3a2a55;color:#ffd75e;font-family:var(--font-head);font-size:19px}
+.cc__art{position:relative;width:148px;height:108px;display:flex;align-items:center;justify-content:center}
+.cc__art>svg{width:100%;height:100%}
+.cc__art .padlock{position:absolute;width:44px;height:auto;left:50%;top:50%;transform:translate(-50%,-50%)}
+.cc__name{font-family:var(--font-head);font-size:19px;line-height:1.15;text-align:center}
+.cc__sub{font-size:14px;font-weight:700;color:#6b5a78;text-align:center;line-height:1.2}
+.cc__dots{display:flex;gap:6px;margin-top:4px}
+.cc__dots i{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#e9e5f0;font-style:normal;font-weight:700;font-size:15px}
+.cc__dots i.on{background:var(--c);color:#fff}
+.cc__stars{display:flex;flex-wrap:wrap;justify-content:center;column-gap:8px}
+.cc__pill{margin-top:4px;padding:4px 12px;border-radius:99px;background:#fdecc0;font-weight:700;font-size:14px}
+.cc__stat{margin-top:auto;font-weight:700;font-size:15px;color:#1c7a4f}
+.cc.is-locked{border-color:#bbb4c9;background:#f4f2f8}
+.cc.is-locked .cc__art>svg:first-child{filter:grayscale(1);opacity:.55}
+.cc.is-locked .cc__stat{color:#6d6585}
+.cc.is-next{animation:rise .55s var(--ease) var(--d) backwards,cc-glow 1.8s ease-in-out 1s infinite}
+.cc.is-next .cc__stat{color:#c2205c}
+@keyframes cc-glow{50%{box-shadow:0 0 0 7px rgba(238,45,115,.28),0 6px 0 rgba(92,59,29,.18)}}
+
+.stars3{display:inline-flex;gap:2px}
+.stars3 i{font-style:normal;font-size:20px;line-height:1;color:#d8d2e4}
+.stars3 i.on{color:#f6a800}
+.stars3--sm i{font-size:13px}
+.stars3--big i{font-size:58px}
+.stars3--big i.on{animation:star-in .55s cubic-bezier(.3,1.7,.5,1) var(--d) backwards}
+@keyframes star-in{from{transform:scale(0) rotate(-90deg)}}
+
+/* coins */
+.coins{background:#fff;border:3px solid #f1d9a6;border-radius:22px;padding:8px 14px 10px}
+.coins h3{margin:0 0 4px;font-family:var(--font-head);font-size:20px;color:var(--brand)}
+.coins h3 small{font-family:var(--font-body);font-size:14px;color:#6b5a78;margin-left:6px}
+.coins__row{display:flex;justify-content:space-between;gap:4px}
+.coin{display:flex;flex-direction:column;align-items:center;gap:2px;width:92px;text-align:center}
+.coin b{font-size:13px;line-height:1.15;color:#857d99}
+.coin__disc{width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#e9e5f0;border:5px solid #bbb4c9}
+.coin__disc svg{width:38px;height:38px;opacity:.35}
+.coin.is-on b{color:var(--ink)}
+.coin.is-on .coin__disc{background:radial-gradient(circle at 35% 30%,#fff3c2,#ffc53d);border-color:#c98a0c}
+.coin.is-on .coin__disc svg{opacity:1}
+#host .coins .coin.is-on .coin__disc{animation:coin-turn 5s ease-in-out infinite}
+@keyframes coin-turn{0%,86%,100%{transform:rotateY(0)}93%{transform:rotateY(180deg)}}
+.linkbtn{align-self:center;background:none;border:0;padding:0;text-decoration:underline;color:#6b5a78;font-size:14px;cursor:pointer}
+
+/* lantern tower */
+.tower{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:0;padding:8px;border-radius:24px;background:linear-gradient(#2b2566,#5a3f8f);border:3px solid #f4c567;color:#fff}
+.tower__gate{display:flex;align-items:center;gap:8px;font-family:var(--font-head);font-size:19px;color:#cfc8de}
+.tower__gate .lantern{width:38px;height:auto}
+.tower__gate.is-lit{color:#ffd75e}
+.tower ol{flex:1;list-style:none;margin:0;padding:0;width:100%;display:flex;flex-direction:column;justify-content:space-evenly}
+.tower li{display:flex;align-items:center;gap:8px;padding:2px 8px;border-radius:14px;background:rgba(255,255,255,.08);font-size:14px;font-weight:700;color:#cfc8de}
+.tower li .lantern{width:30px;height:auto;flex:none}
+.tower li.is-lit{background:rgba(255,215,94,.22);color:#fff}
+.tower li.is-lit .lantern{animation:lamp-sway 2.6s ease-in-out infinite alternate;transform-origin:50% 0}
+.tower li.is-fresh{animation:lamp-on 1.2s var(--ease) .6s backwards}
+@keyframes lamp-on{0%{background:rgba(255,255,255,.08);transform:scale(.9);filter:grayscale(1)}60%{transform:scale(1.14)}}
+@keyframes lamp-sway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.tower__count{margin:0;text-align:center;font-size:16px}
+.tower__count b{display:block;font-family:var(--font-head);font-size:26px;color:#ffd75e}
+.tower__count small{display:block;font-size:13px}
+
+/* class page */
+.lvpath{position:relative;width:100%;height:500px;border-radius:24px;border:3px solid #f1d9a6;background:linear-gradient(#e7f6ff,#fff7df 70%,#d9f0c8)}
+.lvpath>svg{position:absolute;left:50%;top:0;transform:translateX(-50%);width:860px;height:500px}
+.lvpath__dash{animation:dash 3s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-96}}
+.lvnode{position:absolute;margin-left:calc((100% - 860px)/2);transform:translate(-50%,-62px);width:240px;display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;padding:0;cursor:pointer;font-family:var(--font-body)}
+.lvnode:disabled{cursor:default}
+.lvnode__disc{width:112px;height:112px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff;border:7px solid #5a3f8f;box-shadow:0 8px 0 rgba(58,42,85,.25);transition:transform .2s}
+.lvnode__disc svg{width:64px;height:64px}
+.lvnode__disc .padlock{position:static;transform:none;width:52px;height:auto}
+.lvnode:not(:disabled):hover .lvnode__disc{transform:scale(1.08)}
+.lvnode__name{padding:3px 14px;border-radius:12px;background:#fff;border:2px solid #e0d6c0;font-family:var(--font-head);font-size:18px;white-space:nowrap}
+.lvnode__go{font-weight:700;font-size:16px;color:#5a3f8f}
+.lvnode .stars3 i{font-size:28px}
+.lvnode.is-done .lvnode__disc{border-color:#1f9d8b;background:#e2f7ee}
+.lvnode.is-locked .lvnode__disc{background:#e9e5f0;border-color:#a9a2bb}
+.lvnode.is-next .lvnode__disc{border-color:#ee2d73;animation:disc-pulse 1.4s ease-in-out infinite}
+.lvnode.is-next .lvnode__go{color:#c2205c}
+@keyframes disc-pulse{50%{transform:scale(1.09)}}
+.lvnode__owl{position:absolute;top:-70px;left:50%;margin-left:-36px;width:72px;animation:hop 1.2s ease-in-out infinite}
+.lvnode__owl svg{width:72px;height:auto}
+@keyframes hop{50%{transform:translateY(-9px)}}
+.classdone{position:absolute;left:18px;right:284px;bottom:28px;display:flex;background:#fff;border-radius:18px;padding:8px;box-shadow:0 6px 16px rgba(0,0,0,.18);align-items:center;justify-content:center;gap:18px;font-family:var(--font-head);font-size:24px;color:#1c7a4f}
+
+/* level complete and grand prize */
+.modal.prize{z-index:80}
+.prize__card{display:grid;grid-template-columns:250px 1fr;gap:20px;width:780px;height:600px;max-height:none;padding:18px;border:6px solid var(--accent);border-radius:32px;animation:card-in .5s cubic-bezier(.3,1.5,.5,1) backwards}
+.prize__main{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
+.prize__main h2{margin:0;font-family:var(--font-head);font-size:42px;line-height:1.1;color:var(--brand)}
+.prize__main p{margin:0;font-size:19px;font-weight:700}
+.prize__main .prize__new{font-size:14px;color:#6b5a78;text-transform:uppercase;letter-spacing:1px}
+.prize__main .coin{width:130px}
+.prize__main .coin__disc{width:88px;height:88px;animation:coin-in .9s cubic-bezier(.3,1.5,.5,1) .7s backwards}
+.prize__main .coin__disc svg{width:52px;height:52px}
+@keyframes coin-in{from{transform:scale(0) rotateY(540deg)}}
+.prize__main .prize__slips{font-weight:400;font-size:16px}
+.prize__owl{width:110px;animation:hop 1s ease-in-out infinite}
+.prize__owl svg{width:110px;height:auto}
+.prize__nav{display:flex;gap:14px;align-items:center;margin-top:6px}
+
+/* lesson header */
+.chip{display:inline-block;margin-right:8px;padding:2px 12px;border-radius:99px;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;vertical-align:middle;background:#d6f3ec;color:#0c5f52}
+.chip--try{background:#fdecc0;color:#6d4a05}
+.chip--your{background:#ffdbe8;color:#9b1246}
+.chip--mission,.chip--assessment,.chip--report{background:#3a2a55;color:#ffd75e}
+.lvhead{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;white-space:nowrap}
+.lvhead__dots{display:flex;gap:5px}
+.lvhead__dots i{width:11px;height:11px;border-radius:50%;background:#ddd6ea}
+.lvhead__dots i.was{background:#1f9d8b}
+.lvhead__dots i.now{background:#ee2d73;transform:scale(1.3)}
+
+/* journey, how to win, reflect */
+.lesson{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:10px 20px}
+.lesson h2{margin:0;font-family:var(--font-head);font-size:38px;color:var(--brand)}
+.jroad,.howto{display:flex;align-items:stretch;justify-content:center;gap:8px}
+.jroad em{align-self:center;font-style:normal;font-size:24px;color:#b9914a}
+.jstop{position:relative;width:196px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:24px 8px 12px;background:#fff;border:3px solid var(--c);border-radius:22px;text-align:center;animation:pop-in .5s cubic-bezier(.3,1.6,.5,1) var(--d) backwards}
+.jstop svg{width:150px;height:105px}
+.jstop strong{font-family:var(--font-head);font-size:20px;line-height:1.15}
+.jstop span{font-size:15px;font-weight:700;color:#6b5a78}
+.howto{gap:18px}
+.howto>div{width:250px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:230px;padding:16px;background:#fff;border:4px solid var(--accent);border-radius:24px;text-align:center;animation:pop-in .5s cubic-bezier(.3,1.6,.5,1) var(--d) backwards}
+.howto .lantern{width:70px;height:auto;animation:lamp-sway 2.4s ease-in-out infinite alternate;transform-origin:50% 0}
+.howto p{margin:0;font-size:18px;font-weight:700}
+.howto p b{display:block;font-family:var(--font-head);font-size:24px;color:var(--brand)}
+.howto .coin__disc{width:90px;height:90px}
+.howto .coin__disc svg{width:54px;height:54px}
+.reflect{display:flex;flex-direction:column;gap:9px;width:760px}
+.refl{display:flex;align-items:center;gap:14px;padding:9px 16px;text-align:left;font-size:20px;font-weight:700}
+.refl i{flex:none;width:30px;height:30px;border-radius:8px;border:3px solid #5a3f8f;display:flex;align-items:center;justify-content:center;font-style:normal}
+
+/* assessment road */
+.road{position:absolute;left:12px;right:12px;top:6px;height:78px;display:flex;align-items:flex-end;justify-content:space-between;gap:6px;padding:0 10px 8px;z-index:4}
+.road::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:12px;border-radius:99px;background:repeating-linear-gradient(90deg,#8a6a4e 0 26px,#a98a6c 26px 34px);background-size:34px 100%;animation:belt 1.2s linear infinite;z-index:-1}
+@keyframes belt{to{background-position:34px 0}}
+.post{position:relative;width:64px;height:54px;display:flex;align-items:center;justify-content:center;gap:2px;background:#fff;border:3px solid #bbb4c9;border-radius:12px;cursor:pointer;font-family:var(--font-head);font-size:18px;color:#3a2a55}
+.post .lantern{width:22px;height:auto}
+.post.is-done{border-color:#c98a0c;background:#fff3c9}
+.post.is-now{border-color:#ee2d73;border-width:4px}
+.post.is-fresh{animation:post-pop .6s cubic-bezier(.3,1.8,.5,1)}
+@keyframes post-pop{40%{transform:translateY(-10px) scale(1.14)}}
+.post__owl{position:absolute;bottom:40px;left:50%;margin-left:-19px;width:38px;animation:hop 1s ease-in-out infinite;pointer-events:none}
+.post__owl svg{width:38px;height:auto}
+.road__gate{width:44px;height:58px;display:flex;align-items:flex-end;justify-content:center}
+.road__gate svg{width:40px;height:auto}
+.mbody{position:absolute;left:0;right:0;top:86px;bottom:0}
+.road__gate .padlock{position:static;transform:none;width:40px;height:auto}
+
+/* teacher notes */
+.teach__card{width:980px;max-height:660px;display:flex;flex-direction:column;gap:8px}
+.teach__card p{margin:0;font-size:15px}
+.teach__scroll{flex:1;min-height:0;overflow:auto}
+.teach__scroll table{width:100%;border-collapse:collapse;font-size:15px;text-align:left}
+.teach__scroll th{position:sticky;top:0;background:#3a2a55;color:#fff;padding:6px 10px}
+.teach__scroll td{padding:5px 10px;border-bottom:1px solid #e0d6c0}
+
+/* the instruction always sits on one line; other places shrink to their picture to make room */
+.task-bar__text{max-width:none;white-space:nowrap;flex:none}
+.stages .stg:not(.is-current){width:52px}
+.stages .stg:not(.is-current) .stg__name{display:none}

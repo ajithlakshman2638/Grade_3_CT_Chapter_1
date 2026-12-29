@@ -13,13 +13,15 @@
   /* set to false if the LMS should decide which class opens */
   App.LOCK_ORDER = true;
 
+  /* one coin for every level, one for the Grand Gate */
   App.BADGES = {
-    code:    { name: 'Code Keeper',    for: 'Cracked a secret code' },
-    word:    { name: 'Word Finder',    for: 'Built a number name' },
-    rule:    { name: 'Rule Builder',   for: 'Found a hidden rule' },
-    clue:    { name: 'Clue Detective', for: 'Solved the clues' },
-    pattern: { name: 'Pattern Packer', for: 'Spotted the biggest group' },
-    hero:    { name: 'Name Detective', for: 'Lit all five lanterns' }
+    L1: { name: 'Key Keeper',     for: 'Level 1: cracked secret keys' },
+    L2: { name: 'Word Hunter',    for: 'Level 2: found hidden names' },
+    L3: { name: 'Shape Speller',  for: 'Level 3: spelt with shape letters' },
+    L4: { name: 'Rule Builder',   for: 'Level 4: found hidden keys' },
+    L5: { name: 'Clue Solver',    for: 'Level 5: solved clues and tags' },
+    L6: { name: 'Sharp Eye',      for: 'Level 6: spotted the odd ones' },
+    hero: { name: 'Name Detective', for: 'Opened the Grand Gate' }
   };
 
   App.SKILLS = {
@@ -41,8 +43,12 @@
       { id: 'ci2', type: 'story', scene: 'owl', skill: 'AL',
         task: 'Ollie the owl needs your help.',
         title: 'You are the Name Detective',
-        text: 'Fix the names. Light all 5 lanterns.',
-        vo: 'I am Ollie the owl. You are our Name Detective. Fix the names and light all five lanterns. I will show you first.' },
+        text: 'Fix the names. Light all 6 lanterns.',
+        vo: 'I am Ollie the owl. You are our Name Detective. Fix the names and light all six lanterns. I will show you first.' },
+      { id: 'cij', type: 'journey', skill: 'AL', task: 'Five classes lead to the Grand Gate.',
+        vo: 'Here is our journey. First you meet the code. Then two classes with three levels each. Then a recap, and last, the Grand Gate.' },
+      { id: 'ciw', type: 'howto', skill: 'AL', task: 'Light lanterns and win coins.',
+        vo: 'Every level you finish lights one lantern and wins a coin. Make few slips to win three stars.' },
       { id: 'ci3', type: 'tour', skill: 'AL',
         task: 'Meet your detective tools.',
         steps: [
@@ -86,20 +92,25 @@
           { say: 'Go back 1 step: DBU is CAT again. Checked!', visual: { kind: 'codepair', plain: 'DBU', coded: 'CAT', key: -1 } }
         ] },
       { id: 'ci8', type: 'build', skill: 'AL', qid: 'G3-C1-A1-V',
-        task: 'Your turn! Hide BEE with key 2.',
+        task: 'Hide BEE with key 2.',
         from: 'BEE', key: 2, answer: 'DGG',
         vo: 'Now you try, with me. Move each letter of bee two steps forward.',
         hint: 'Find the letter. Count 2 steps to the right.' },
-      { id: 'ciEnd', type: 'end', task: 'Lantern 1 is shining!',
+      { id: 'ciEnd', type: 'end', task: 'You met the secret code!',
         text: 'You can hide a word and get it back.',
         extra: 'This wheel has only a few keys. Banks use much stronger locks.',
-        vo: 'Well done! You lit the first lantern.' }
+        vo: 'Well done! Now you are ready for Word Woods.' }
     ]
   });
 
   /* ---------------- C1 : Word Woods ---------------- */
   S.push({
     id: 'C1', name: 'Word Woods', sub: 'Codes and hidden words', colour: '#1f9d8b', scene: 'woods',
+    levels: [
+      { id: 'L1', n: 1, name: 'Secret Keys', first: 'c1a', last: 'c1e' },
+      { id: 'L2', n: 2, name: 'Hidden Names', first: 'c1f', last: 'c1i' },
+      { id: 'L3', n: 3, name: 'Shape Letters', first: 'c1m', last: 'c1k' }
+    ],
     screens: [
       { id: 'c1a', type: 'teach', skill: 'AL',
         task: 'Remember: key means how many steps.',
@@ -109,7 +120,7 @@
         check: { q: 'To decode, which way do we move?', opts: ['Forward', 'Back'], a: 1,
           why: ['Forward hides the word. Decode goes back.', 'Yes! Decode moves back.'] } },
       { id: 'c1b', type: 'ido', skill: 'AL', qid: 'G3-C1-A2',
-        task: 'Watch: hide CAESAR CIPHER with key 3.',
+        task: 'Hide CAESAR CIPHER with key 3.',
         vo: 'Watch me hide Caesar Cipher with key three. I do one small chunk at a time.',
         steps: [
           { say: 'Key is 3. C moves to F.', visual: { kind: 'codepair', plain: 'C', coded: 'F', key: 3 } },
@@ -119,12 +130,12 @@
           { say: 'Check: go back 3. F is C again!', visual: { kind: 'codepair', plain: 'FDHVDU', coded: 'CAESAR', key: -3 } }
         ] },
       { id: 'c1c', type: 'build', skill: 'AL', qid: 'G3-C1-A2-V',
-        task: 'Together: hide MAP with key 2.',
+        task: 'Hide MAP with key 2.',
         from: 'MAP', key: 2, answer: 'OCR',
         vo: 'Let us do one together. Hide map with key two.',
         hint: 'Start at M. Count N, then O.' },
       { id: 'c1d', type: 'ido', skill: 'AL',
-        task: 'Watch: which keys change a word?',
+        task: 'Which keys change a word?',
         vo: 'Which keys really change a word? Watch with a tiny alphabet of five letters.',
         steps: [
           { say: 'A tiny alphabet has 5 letters.', visual: { kind: 'ring', n: 5, k: 0 } },
@@ -136,14 +147,14 @@
       { id: 'c1e', type: 'pick', scored: true, skill: 'AL', bloom: 'Apply', qid: 'G3-C1-A4',
         task: 'How many useful keys has our alphabet?',
         visual: { kind: 'ring', n: 26, k: 0 },
-        opts: ['26', '52', '25', '50'], a: 2, badge: 'code',
+        opts: ['26', '52', '25', '50'], a: 2,
         vo: 'Your turn. Our alphabet has twenty six letters. How many useful keys does it have?',
         hint: '5 letters gave 4 useful keys.',
         wrong: ['One of those turns is a full circle.', 'Turning round twice repeats the same keys.', '', 'Turning round twice repeats the same keys.'],
         step: 'Count all turns, then remove the full circle.',
         work: ['The alphabet has 26 letters.', 'Turning 26 steps is a full circle.', '26 take away 1 is 25.'] },
       { id: 'c1f', type: 'ido', skill: 'DE', qid: 'G3-C1-Q01',
-        task: 'Watch: find the biggest hidden number name.',
+        task: 'Find the biggest hidden number name.',
         vo: 'Number names hide inside letters. The letters must touch each other. Watch me find the biggest one.',
         steps: [
           { say: 'Letters of a name must touch.', visual: { kind: 'strip', s: 'FORHLKJLTEMELEVENDSKLFOURSDGSTWENTYSJLSIXTKSEVENL', hi: [] } },
@@ -153,12 +164,12 @@
           { say: '20 is the biggest!', visual: { kind: 'strip', s: 'FORHLKJLTEMELEVENDSKLFOURSDGSTWENTYSJLSIXTKSEVENL', hi: ['TWENTY'] } }
         ] },
       { id: 'c1g', type: 'span', skill: 'DE', qid: 'G3-C1-Q01-V',
-        task: 'Together: tap F, then R, of FOUR.',
+        task: 'Tap F, then R, of FOUR.',
         letters: 'XFOQFOURKU', word: 'FOUR',
         vo: 'Your turn to hunt. Find the word four. Tap its first letter, then its last letter.',
         hint: 'F, O, U, R must sit side by side.' },
       { id: 'c1h', type: 'ido', skill: 'AB', qid: 'G3-C1-Q07',
-        task: 'Watch: put names in dictionary order.',
+        task: 'Put names in dictionary order.',
         vo: 'Dictionary order means A B C order of the letters, not number size. Watch.',
         steps: [
           { say: 'Here are FIVE, SIX, EIGHT and NINE.', visual: { kind: 'cards', items: ['FIVE', 'SIX', 'EIGHT', 'NINE'] } },
@@ -167,12 +178,20 @@
           { say: 'So FIVE comes second.', visual: { kind: 'cards', items: ['EIGHT', 'FIVE', 'NINE', 'SIX'], win: 1 } }
         ] },
       { id: 'c1i', type: 'order', skill: 'AB', qid: 'G3-C1-Q07-V',
-        task: 'Together: put these in dictionary order.',
+        task: 'Put these in dictionary order.',
         items: ['TWO', 'THREE', 'TEN'], answer: ['TEN', 'THREE', 'TWO'],
         vo: 'All three start with T. So look at the next letter.',
         hint: 'Compare the second letters: E, H, W.' },
+      { id: 'c1m', type: 'ido', skill: 'DE',
+        task: 'Keep only the circle letters.',
+        vo: 'Some shapes hide letters. Watch me keep only the circle letters and build a word.',
+        steps: [
+          { say: 'Six shapes hide six letters.', visual: { kind: 'shapes', tiles: [['O','circle'],['B','square'],['N','circle'],['K','triangle'],['E','circle'],['M','square']] } },
+          { say: 'I keep the circles: O, N, E.', visual: { kind: 'cards', items: ['O', 'N', 'E'] } },
+          { say: 'O, N, E spell ONE!', visual: { kind: 'cards', items: ['ONE'], win: 0 } }
+        ] },
       { id: 'c1j', type: 'filter', skill: 'DE', qid: 'G3-C1-Q08-V',
-        task: 'Together: tap circles only, then build TWO.',
+        task: 'Tap circles only, then build TWO.',
         tiles: [['T','circle'],['A','square'],['W','circle'],['R','triangle'],['O','circle'],['E','square']],
         word: 'TWO',
         vo: 'Some shapes hide letters. Keep only the letters in circles. Then build the word two.',
@@ -180,20 +199,25 @@
       { id: 'c1k', type: 'pick', scored: true, skill: 'DE', bloom: 'Apply', qid: 'G3-C1-Q08',
         task: 'Which number can the circle letters spell?',
         visual: { kind: 'shapes', tiles: [['E','circle'],['F','squircle'],['V','octagon'],['X','drop'],['I','circle'],['S','drop'],['N','circle'],['O','octagon'],['N','circle']] },
-        opts: ['1 ONE', '5 FIVE', '9 NINE', '6 SIX'], a: 2, badge: 'word',
+        opts: ['1 ONE', '5 FIVE', '9 NINE', '6 SIX'], a: 2,
         vo: 'Your turn. Which number name can you build with the circle letters only?',
         hint: 'Tap the round shapes to collect their letters.',
         wrong: ['Is the O inside a circle? Look again.', 'F and V are not in circles.', '', 'S and X are not in circles.'],
         step: 'Collect the circle letters: E, I, N, N.',
         work: ['Circles hold E, I, N and N.', 'Drop all other shapes.', 'E, I, N, N spell NINE.'] },
-      { id: 'c1End', type: 'end', task: 'Lantern 2 is shining!',
-        text: 'You found codes and hidden words.', vo: 'Great work! The Word Woods lantern is shining.' }
+      { id: 'c1End', type: 'end', task: 'Word Woods is complete!',
+        text: 'You found codes and hidden words.', vo: 'Great work! Three lanterns are shining in Word Woods.' }
     ]
   });
 
   /* ---------------- C2 : Rule Workshop ---------------- */
   S.push({
     id: 'C2', name: 'Rule Workshop', sub: 'Rules, clues and odd ones', colour: '#f6a800', scene: 'workshop',
+    levels: [
+      { id: 'L4', n: 4, name: 'Rule Keys', first: 'c2a', last: 'c2c' },
+      { id: 'L5', n: 5, name: 'Clues and Tags', first: 'c2d', last: 'c2i' },
+      { id: 'L6', n: 6, name: 'Odd Ones Out', first: 'c2j', last: 'c2n' }
+    ],
     screens: [
       { id: 'c2a', type: 'teach', skill: 'AL',
         task: 'A rule works the same every time.',
@@ -203,7 +227,7 @@
         check: { q: 'B became E. What is the key?', opts: ['2', '3', '4'], a: 1,
           why: ['Count: C, D, E. That is more than 2.', 'Yes! C, D, E is 3 steps.', 'Count: C, D, E. That is less than 4.'] } },
       { id: 'c2b', type: 'ido', skill: 'AL', qid: 'G3-C1-A3',
-        task: 'Watch: find the key of a secret.',
+        task: 'Find the key of a secret.',
         vo: 'Here is a secret message with no key. Watch me find it.',
         steps: [
           { say: 'THIS became ESTD. Key?', visual: { kind: 'codepair', plain: 'THIS', coded: 'ESTD', key: '?' } },
@@ -213,13 +237,13 @@
         ] },
       { id: 'c2c', type: 'dial', scored: true, skill: 'AL', bloom: 'Analyse', qid: 'G3-C1-A3-V',
         task: 'Find the key. Turn the dial.',
-        plain: 'BIRD', coded: 'GNWI', a: 5, badge: 'code',
+        plain: 'BIRD', coded: 'GNWI', a: 5,
         vo: 'Your turn. Bird became G N W I. Find the key.',
         hint: 'Count the steps from B to G.',
         step: 'Count C, D, E, F, G.',
         work: ['B to G is 5 steps.', 'I to N is also 5 steps.', 'The key is 5.'] },
       { id: 'c2d', type: 'ido', skill: 'DE', qid: 'G3-C1-Q02',
-        task: "Watch: solve Roy's number clues.",
+        task: "Solve Roy's number clues.",
         vo: 'A, E, I, O and U are vowels. All other letters are consonants. Watch me solve the clues.',
         steps: [
           { say: 'Clue 1: the name has 3 letters.', visual: { kind: 'cards', items: ['ONE', 'TWO', 'SIX', 'TEN'] } },
@@ -230,14 +254,14 @@
       { id: 'c2e', type: 'pick', scored: true, skill: 'DE', bloom: 'Apply', qid: 'G3-C1-Q08-V2',
         task: 'Which name can the circle letters spell?',
         visual: { kind: 'shapes', tiles: [['S','circle'],['T','square'],['N','triangle'],['I','circle'],['O','squircle'],['X','circle'],['W','triangle'],['E','circle'],['V','square']] },
-        opts: ['10 TEN', '6 SIX', '1 ONE', '2 TWO'], a: 1, badge: 'word',
+        opts: ['10 TEN', '6 SIX', '1 ONE', '2 TWO'], a: 1,
         vo: 'Which number name can you build with the circle letters only?',
         hint: 'Tap the round shapes first.',
         wrong: ['T and N are not in circles.', '', 'O and N are not in circles.', 'T, W and O are not in circles.'],
         step: 'Circle letters are S, I, X and E.',
         work: ['Circles hold S, I, X and E.', 'SIX uses S, I and X.'] },
       { id: 'c2f', type: 'ido', skill: 'PR', qid: 'G3-C1-Q03',
-        task: 'Watch: find the lantern tag rule.',
+        task: 'Find the lantern tag rule.',
         vo: 'These tags follow a rule. Watch the dark ball and the white ball.',
         steps: [
           { say: 'Look at the balls and the tags.', visual: { kind: 'balls', items: [[8,0,5,1,'FIVE8'],[4,1,2,0,'FOUR2'],[6,1,7,0,'SIX7']] } },
@@ -248,14 +272,14 @@
       { id: 'c2g', type: 'pick', scored: true, skill: 'PR', bloom: 'Apply', qid: 'G3-C1-Q03-V',
         task: 'Which tag comes next?',
         visual: { kind: 'balls', items: [[7,0,4,1,'FOUR7'],[2,1,6,0,'TWO6'],[8,0,1,1,'?']] },
-        opts: ['EIGHT1', 'ONE8', 'ONE1', '8ONE'], a: 1, badge: 'rule',
+        opts: ['EIGHT1', 'ONE8', 'ONE1', '8ONE'], a: 1,
         vo: 'Your turn. Which tag belongs under the last two balls?',
         hint: 'Dark ball: word. White ball: digit.',
         wrong: ['8 is white, so it stays a digit.', '', 'The digit must come from the white ball.', 'The word comes first.'],
         step: 'The dark ball is 1. Write it as a word.',
         work: ['Dark ball 1 becomes ONE.', 'White ball stays 8.', 'Word first: ONE8.'] },
       { id: 'c2h', type: 'ido', skill: 'AL', qid: 'G3-C1-Q04',
-        task: 'Watch: the counting machine.',
+        task: 'The counting machine.',
         vo: 'This machine counts. The word says where to start. The number says how many to say.',
         steps: [
           { say: 'ONE-3: start at 1, say 3 numbers.', visual: { kind: 'machine', in: 'ONE-3', out: '1  2  3' } },
@@ -266,14 +290,14 @@
       { id: 'c2i', type: 'pick', scored: true, skill: 'AL', bloom: 'Apply', qid: 'G3-C1-Q04-V',
         task: 'What comes out of the machine?',
         visual: { kind: 'machine', in: 'FIVE-3', out: '?' },
-        opts: ['3 4 5', '6 7 8', '5 6 7', '5 6 7 8'], a: 2, badge: 'rule',
+        opts: ['3 4 5', '6 7 8', '5 6 7', '5 6 7 8'], a: 2,
         vo: 'Your turn. What comes out for five dash three?',
         hint: 'Start at FIVE. Say 3 numbers.',
         wrong: ['Start at the word, not at the number.', 'Count the start number too.', '', 'Say only 3 numbers.'],
         step: 'The first number out is 5.',
         work: ['Start at 5.', 'Say 3 numbers: 5, 6, 7.'] },
       { id: 'c2j', type: 'pick', skill: 'AB', qid: 'G3-C1-Q06',
-        task: 'Together: find the odd one out.',
+        task: 'Find the odd one out.',
         opts: ['icon:bike', 'icon:plane', 'icon:scooter', 'icon:car'], a: 1,
         labels: ['Motorbike', 'Airplane', 'Scooter', 'Car'],
         vo: 'Three of these share something. One is different. Think about where they travel.',
@@ -283,20 +307,20 @@
       { id: 'c2k', type: 'pick', scored: true, skill: 'AB', bloom: 'Analyse', qid: 'G3-C1-Q06-V',
         task: 'Find the odd one out.',
         opts: ['icon:bus', 'icon:train', 'icon:car', 'icon:boat'], a: 3,
-        labels: ['Bus', 'Train', 'Car', 'Boat'], badge: 'clue',
+        labels: ['Bus', 'Train', 'Car', 'Boat'],
         vo: 'Which one is different from the others?',
         hint: 'Where does each one travel?',
         wrong: ['A bus travels on land.', 'A train travels on land.', 'A car travels on land.', ''],
         step: 'Three travel on land. One does not.',
         work: ['Bus, train and car travel on land.', 'A boat travels on water.'] },
       { id: 'c2l', type: 'multi', skill: 'DE', qid: 'G3-C1-Q13',
-        task: 'Together: tap digits with 5-letter names.',
+        task: 'Tap digits with 5-letter names.',
         opts: ['1', '2', '3', '4', '5', '6', '7', '8', '9'], a: [2, 6, 7],
         vo: 'Spell each digit. Tap all the digits whose names have exactly five letters.',
         hint: 'Count each letter, even repeats. NINE has 4.',
         right: 'THREE, SEVEN, EIGHT. That is 3 numbers!' },
       { id: 'c2m', type: 'pick', skill: 'DE', qid: 'G3-C1-Q12',
-        task: 'Together: which name has just one vowel?',
+        task: 'Which name has just one vowel?',
         opts: ['1 ONE', '2 TWO', '5 FIVE', '9 NINE'], a: 1,
         vo: 'Which number name has exactly one vowel?',
         hint: 'Count A, E, I, O, U in each name.',
@@ -304,14 +328,14 @@
         right: 'Yes! TWO has only O.' },
       { id: 'c2n', type: 'pick', scored: true, skill: 'DE', bloom: 'Apply', qid: 'G3-C1-Q12-V',
         task: 'Which name has just one vowel?',
-        opts: ['3 THREE', '7 SEVEN', '10 TEN', '9 NINE'], a: 2, badge: 'clue',
+        opts: ['3 THREE', '7 SEVEN', '10 TEN', '9 NINE'], a: 2,
         vo: 'Your turn. Which of these has exactly one vowel?',
         hint: 'Count the vowels. Count repeats too.',
         wrong: ['THREE has two Es.', 'SEVEN has two Es.', '', 'NINE has I and E.'],
         step: 'Say each letter and count the vowels.',
         work: ['THREE, SEVEN and NINE have 2 vowels.', 'TEN has only E.'] },
-      { id: 'c2End', type: 'end', task: 'Lantern 3 is shining!',
-        text: 'You used rules and clues.', vo: 'Wonderful! The workshop lantern is shining.' }
+      { id: 'c2End', type: 'end', task: 'Rule Workshop is complete!',
+        text: 'You used rules and clues.', vo: 'Wonderful! All six lanterns are shining.' }
     ]
   });
 
@@ -333,7 +357,7 @@
         vo: 'Build the code method. Put the four steps in order.',
         hint: 'First you need to know how many steps.' },
       { id: 'ccc', type: 'ido', skill: 'PR', qid: 'G3-C1-Q05',
-        task: 'Watch: which piece does the box choose?',
+        task: 'Which piece does the box choose?',
         vo: 'This box picks one piece. Watch me count the matching pieces.',
         steps: [
           { say: 'The box holds many pieces.', visual: { kind: 'tray', items: ['fsq','ftrid','opentrid','fsq','ftrid','ftrid'], out: '?' } },
@@ -344,7 +368,7 @@
       { id: 'ccd', type: 'pick', scored: true, skill: 'PR', bloom: 'Analyse', qid: 'G3-C1-Q05-V',
         task: 'Which piece comes out of this box?',
         visual: { kind: 'tray', items: ['ocirc','fsqd','pent','fsqd','ocirc','fsqd','fsqd','pent'], out: '?' },
-        opts: ['shape:ocirc', 'shape:pent', 'shape:fsqd', 'shape:fdia'], a: 2, badge: 'pattern',
+        opts: ['shape:ocirc', 'shape:pent', 'shape:fsqd', 'shape:fdia'], a: 2,
         labels: ['Circle with dot', 'Pentagon with diamond', 'Black square with dot', 'Black diamond with dot'],
         vo: 'Your turn. Which piece comes out of this box?',
         hint: 'Count each kind of piece.',
@@ -358,12 +382,15 @@
         vo: 'Thinking spot! Raj, Aryan and Rahul went on different days. Tap every day Raj could have gone.',
         hint: 'Cross out days Raj did not go, then taken days.',
         right: 'Tuesday or Saturday. Super thinking!' },
+      { id: 'ccr', type: 'reflect', skill: 'AL', task: 'Think about what you learnt.',
+        items: ['I can hide a word with a key and get it back.', 'I can find a number name hiding in letters.', 'I can spell with the circle letters only.', 'I can find a rule and use it.', 'I can use clues to find the odd one.'],
+        vo: 'Think about what you can do now. Tap each sentence you feel sure about.' },
       { id: 'ccf', type: 'confidence', task: 'How sure do you feel now?',
         vo: 'How sure do you feel about these puzzles? Pick one face. There is no wrong answer.' },
-      { id: 'ccEnd', type: 'end', task: 'Lantern 4 is shining!',
+      { id: 'ccEnd', type: 'end', task: 'Festival Square is complete!',
         text: 'You are ready for the Grand Gate.',
         extra: 'Sorting by a rule helps at home too, like arranging books.',
-        vo: 'Fantastic! Four lanterns are shining. Only the Grand Gate is left.' }
+        vo: 'Fantastic! Your recap is done. Only the Grand Gate is left.' }
     ]
   });
 

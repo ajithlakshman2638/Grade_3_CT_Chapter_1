@@ -22,7 +22,7 @@
     return '<div class="sy-hops">' + letters.split('').map(function (c, i) { return '<span class="sy-hop"><b>' + c + '</b><i>' + (i ? i : 'start') + '</i></span>'; }).join('<em>&#8594;</em>') + '</div>';
   }
   function swap(a, b) { return '<span class="sy-sign"><span class="sy-a">' + a + '</span><span class="sy-b">' + b + '</span></span>'; }
-  function lamps() { var c = ['#ff5c9a', '#ffc53d', '#4fb0ff', '#4fd18b', '#b98cff']; return '<div class="sy-lamps">' + c.map(function (x) { return '<span class="sy-lamp">' + A.lantern('#c9c3d6', false, 46) + '<span class="sy-light">' + A.lantern(x, true, 46) + '</span></span>'; }).join('') + '</div>'; }
+  function lamps() { var c = ['#ff5c9a', '#ffc53d', '#4fb0ff', '#4fd18b', '#b98cff', '#ff8a3d']; return '<div class="sy-lamps">' + c.map(function (x) { return '<span class="sy-lamp">' + A.lantern('#c9c3d6', false, 46) + '<span class="sy-light">' + A.lantern(x, true, 46) + '</span></span>'; }).join('') + '</div>'; }
   function el(html) { var d = document.createElement('div'); d.innerHTML = html; return d.firstChild; }
   function put(parent, html, first) { if (parent) parent.insertBefore(el(html), first ? parent.firstChild : null); }
   function plus(host, n) { host.querySelectorAll('.pair__row:last-of-type .tile').forEach(function (t) { t.insertAdjacentHTML('beforeend', '<b class="sy-plus">+' + n + '</b>'); }); }
@@ -49,8 +49,8 @@
         return [[at('Ollie'), '.story__owl', 'now', at('You')], [at('Detective'), '.sy-lens', 'pop'],
           [at('Fix'), '.sy-sign', 'pop'], [at('names'), '.sy-a', 'hide'], [at('names'), '.sy-b', 'pop'], [at('names'), '.sy-sign', 'shake'],
           [l, '.sy-lamps', 'fade'],
-          [l, '.sy-lamp:nth-child(1) .sy-light', 'glow'], [at('all'), '.sy-lamp:nth-child(2) .sy-light', 'glow'], [at('five'), '.sy-lamp:nth-child(3) .sy-light', 'glow'],
-          [at('lanterns'), '.sy-lamp:nth-child(4) .sy-light', 'glow'], [at('lanterns') + .4, '.sy-lamp:nth-child(5) .sy-light', 'glow'],
+          [l, '.sy-lamp:nth-child(1) .sy-light', 'glow'], [at('all'), '.sy-lamp:nth-child(2) .sy-light', 'glow'], [at('six'), '.sy-lamp:nth-child(3) .sy-light', 'glow'],
+          [at('lanterns'), '.sy-lamp:nth-child(4) .sy-light', 'glow'], [at('lanterns') + .3, '.sy-lamp:nth-child(5) .sy-light', 'glow'], [at('lanterns') + .6, '.sy-lamp:nth-child(6) .sy-light', 'glow'],
           [at('show'), '.story__owl', 'now', END]];
       }
     },

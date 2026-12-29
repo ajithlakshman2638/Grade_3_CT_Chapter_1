@@ -19,7 +19,7 @@
   /* ---------- saved progress (this browser) ---------- */
   App.fresh = function () {
     return { view: 'title', st: null, i: 0, pos: {}, done: {}, ui: {}, items: {}, badges: {}, lit: {}, ia: { resp: {}, submitted: false },
-      results: {}, confidence: null, muted: false, music: true };
+      results: {}, confidence: null, lv: {}, slips: {}, unlockAll: false, prize: false, muted: false, music: true };
   };
   App.load = function () {
     var s = App.fresh();
